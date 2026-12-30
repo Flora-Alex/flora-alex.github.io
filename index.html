@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alex Ye</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="后端开发，在携程。也做一些能直接打开玩的小网页和 AI 小工具。">
+<script>
+// 网址带 #en 就是英文，别的都是中文。放在最前面，免得先闪一下中文
+function setLang() { document.documentElement.lang = location.hash === '#en' ? 'en' : 'zh-CN'; }
+setLang();
+addEventListener('hashchange', setLang);
+</script>
+<style>
+/* 两种语言的字都在页面里，<html lang> 是哪种就显示哪种 */
+html[lang="en"] .zh, html:not([lang="en"]) .en, [hidden] { display: none !important; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: light; background: #f3f6f1; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body, h1, h2, h3, p, ul { margin: 0; padding: 0; }
+body {
+  max-width: 1280px; margin: 0 auto; padding: 0 clamp(48px, 9.375vw, 120px) 88px;
+  color: #1d2e27; font: 18px/1.75 -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  line-break: strict; overflow-wrap: break-word;
+}
+ul { list-style: none; }
+svg { display: block; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #1d2e27; outline-offset: 4px; }
+h1, h2, h3 { font-family: Georgia, "Songti SC", "Noto Serif SC", "Source Han Serif SC", STSong, serif; font-weight: 700; text-wrap: balance; }
+/* 断行写死在标记里，不靠浏览器自己挑：keep 里的字不拆开，line 一句一行 */
+.keep { display: inline-block; white-space: nowrap; }
+.line { display: block; }
+
+/* 开头：右上角，名字，自我介绍 */
+.bar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding-top: 24px; margin-right: -14px; }
+.bar a, .bar button {
+  display: flex; align-items: center; height: 44px; padding: 0 14px; font: inherit; font-size: 17px; font-weight: 600;
+  color: inherit; background: none; border: 0; cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.bar a:hover, .bar button:hover { text-decoration: underline; text-underline-offset: 6px; }
+.head { display: grid; grid-template-columns: 420px 1fr; gap: 40px; align-items: end; padding: 14px 0 46px; }
+h1 { font-size: 100px; line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
+.intro { font-size: 21px; line-height: 1.7; }
+
+/* 一条线：每一条自己画一段，接起来就是整条 */
+.part { display: grid; grid-template-columns: 190px 1fr; }
+.side h2 { font-size: 30px; line-height: 40px; }
+.date { display: block; font-size: 18px; color: #4c6157; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.item { position: relative; padding: 0 0 38px 78px; }
+.item::before { content: ''; position: absolute; left: 22px; top: 0; bottom: -1px; width: 4px; background: #3c6e58; }
+.item::after { content: ''; position: absolute; left: 14px; top: 10px; width: 20px; height: 20px; border-radius: 50%; background: #f3f6f1; border: 4px solid #3c6e58; }
+.first .item::before { top: 20px; }
+.item h3 { font-size: 28px; line-height: 40px; }
+.sub { font-size: 19px; }
+.projects .item { padding-bottom: 32px; display: grid; grid-template-columns: 1fr 190px; column-gap: 40px; }
+.projects .item h3, .projects .item p { grid-column: 1; }
+.projects .item p { max-width: 37em; }
+.projects .item .tech { grid-column: 2; grid-row: 1 / span 2; padding-top: 8px; font-size: 16px; line-height: 1.6; color: #4c6157; }
+.projects .item:last-child { padding-bottom: 0; }
+.projects .item:last-child::before { bottom: auto; height: 20px; }
+h3 a { text-underline-offset: .22em; text-decoration-thickness: 1px; text-decoration-color: #1d2e2766; }
+h3 a:hover { text-decoration-thickness: 3px; text-decoration-color: currentColor; }
+
+/* 线走到游戏这里，圆点换成了猫 */
+.game::after { display: none; }
+.cat { position: absolute; left: -18px; top: -22px; width: 84px; height: 92px; }
+.act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 12px; }
+.play {
+  display: inline-flex; align-items: center; gap: 12px; height: 54px; padding: 0 28px; border-radius: 27px;
+  font-size: 21px; font-weight: 700; color: #2d2320; background: #f2a65a; text-decoration: none; white-space: nowrap;
+}
+.play:hover { background: #ffbd78; }
+.play svg { width: 15px; height: 17px; }
+.only { color: #4c6157; white-space: nowrap; }
+.pupil { transition: transform .45s cubic-bezier(.3, 1.2, .5, 1); }
+.game:has(.play:hover, .play:focus-visible) .pupil { transform: translateX(5px); }
+@media (prefers-reduced-motion: reduce) { .pupil { transition: none; } }
+
+/* 平板、半个窗口：自我介绍放到名字下面，技术放到那句话下面 */
+@media (max-width: 1099px) {
+  .head { grid-template-columns: 1fr; gap: 18px; }
+  .part { grid-template-columns: 160px 1fr; }
+  .projects .item { grid-template-columns: 1fr; }
+  .projects .item .tech { grid-column: 1; grid-row: auto; padding-top: 4px; }
+}
+
+/* 手机：栏目名和日期放到线的右边、那一条的上面 */
+@media (max-width: 699px) {
+  body { padding: 0 20px 48px; font-size: 17px; }
+  .bar { padding-top: 10px; gap: 0; }
+  .head { gap: 14px; padding: 4px 0 26px; }
+  h1 { font-size: 62px; }
+  .intro { font-size: 17px; }
+  .part { grid-template-columns: 1fr; }
+  .side { position: relative; padding: 0 0 2px 46px; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+  .side::before { content: ''; position: absolute; left: 13px; top: 0; bottom: -1px; width: 4px; background: #3c6e58; }
+  .side::after { content: ''; position: absolute; left: 6px; top: 8px; width: 18px; height: 18px; border-radius: 50%; background: #3c6e58; }
+  .first .side::before { top: 14px; }
+  .projects .side::after { display: none; }
+  .side h2 { font-size: 22px; line-height: 34px; }
+  .date { font-size: 16px; }
+  .item { padding: 0 0 22px 46px; }
+  .item::before { left: 13px; }
+  .first .item::before { top: 0; }
+  .item::after { left: 7px; top: 9px; width: 16px; height: 16px; }
+  .part:not(.projects) .item::after { display: none; }
+  .item h3 { font-size: 22px; line-height: 32px; }
+  .sub { font-size: 17px; }
+  .projects .item { padding-bottom: 26px; }
+  .projects .item p { font-size: 16px; line-height: 1.7; }
+  .projects .item .tech { font-size: 15px; }
+  .projects .game { padding-top: 6px; }
+  .cat { left: -8px; top: -6px; width: 46px; height: 50px; }
+  .play { height: 50px; font-size: 19px; }
+}
+@media (max-width: 340px) { .item h3 { font-size: 21px; } } /* 最窄的手机上，校名也放得进一行 */
+</style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a href="https://github.com/Flora-Alex" target="_blank" rel="noopener">GitHub</a>
+      <button type="button" id="lang" hidden><span class="zh" lang="en">English</span><span class="en" lang="zh-CN">中文</span></button>
+    </div>
+    <div class="head">
+      <h1>Alex Ye</h1>
+      <p class="intro"><span class="zh"><span class="line">后端开发，在携程。</span><span class="line">也做一些能直接打开玩的小网页<span class="keep">和 AI 小工具。</span></span></span><span class="en"><span class="line">Backend developer at <span class="keep">Trip.com Group.</span> </span><span class="line">I also build small web pages you can open and play right away, and <span class="keep">a few AI tools.</span></span></span></p>
+    </div>
+  </header>
+  <main>
+    <section class="part first">
+      <div class="side">
+        <h2><span class="zh">学习</span><span class="en">Education</span></h2>
+        <span class="date">2022–2026</span>
+      </div>
+      <div class="item">
+        <h3><span class="zh">华东师范大学（ECNU）</span><span class="en">East China Normal University (ECNU)</span></h3>
+        <p class="sub"><span class="zh">软件工程</span><span class="en">Software Engineering</span></p>
+      </div>
+    </section>
+    <section class="part">
+      <div class="side">
+        <h2><span class="zh">工作</span><span class="en">Work</span></h2>
+        <span class="date"><span class="zh">2026 至今</span><span class="en">2026–present</span></span>
+      </div>
+      <div class="item">
+        <h3><span class="zh">携程</span><span class="en">Trip.com Group</span></h3>
+        <p class="sub"><span class="zh">后端开发</span><span class="en">Backend Developer</span></p>
+      </div>
+    </section>
+    <section class="part projects">
+      <div class="side">
+        <h2><span class="zh">项目</span><span class="en">Projects</span></h2>
+      </div>
+      <ul>
+      <li class="item game">
+        <svg class="cat" viewBox="0 6 110 116" aria-hidden="true">
+          <path d="M14 52 L18 12 L42 32 Q55 28 68 32 L92 12 L96 52 Q104 78 92 98 Q76 118 55 118 Q34 118 18 98 Q6 78 14 52Z" fill="#e9a25f"/>
+          <path d="M22 24 L24 42 L36 33Z M88 24 L86 42 L74 33Z" fill="#f7cfae"/>
+          <path d="M48 30 L50 46 M55 29 V48 M62 30 L60 46" stroke="#c97b3a" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="36" cy="68" rx="13" ry="12" fill="#fffaf2"/>
+          <ellipse cx="74" cy="68" rx="13" ry="12" fill="#fffaf2"/>
+          <path d="M50 84 H60 L55 90Z" fill="#b65f4a"/>
+          <path d="M55 90 Q50 98 43 94 M55 90 Q60 98 67 94" fill="none" stroke="#2d2320" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M4 82 L24 85 M4 94 L24 91 M106 82 L86 85 M106 94 L86 91" stroke="#fffaf2" stroke-width="2" stroke-linecap="round"/>
+          <g class="pupil" fill="#2d2320"><ellipse cx="36" cy="68" rx="5" ry="9"/><ellipse cx="74" cy="68" rx="5" ry="9"/></g>
+        </svg>
+        <h3><a href="https://github.com/Flora-Alex/today-you-are" target="_blank" rel="noopener"><span class="zh">今天你是一只猫</span><span class="en">Today You Are a Cat</span></a></h3>
+        <p><span class="zh">每日身份小游戏：每天换一个身份，左右选着<span class="keep">过完这一天。</span></span><span class="en">A daily identity game: each day you are someone (or something) new, and you get through it one left-or-right choice at <span class="keep">a time.</span></span></p>
+        <p class="tech"><span class="keep">Vue 3</span></p>
+        <p class="act">
+          <a class="play" href="today-you-are/"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1.8V14.2a1 1 0 0 0 1.5.9L13 8.9a1 1 0 0 0 0-1.8L2.5.9A1 1 0 0 0 1 1.8Z" fill="currentColor"/></svg><span class="zh">直接玩</span><span class="en">Play</span></a>
+          <span class="only en">In Chinese only</span>
+        </p>
+      </li>
+      <li class="item">
+        <h3><a href="https://github.com/Flora-Alex/random-restaurant-app" target="_blank" rel="noopener"><span class="zh">随机饭店</span><span class="en">Random Restaurant</span></a></h3>
+        <p><span class="zh">按你的位置找附近的饭店，筛一遍，随机抽一家，说清为什么是它。命令行、网页、MCP <span class="keep">三个入口。</span></span><span class="en">Finds places to eat near you, filters them, draws one at random and says why. Command line, web page <span class="keep">and MCP.</span></span></p>
+        <p class="tech"><span class="keep">TypeScript</span></p>
+      </li>
+      <li class="item">
+        <h3><a href="https://github.com/Flora-Alex/tripmap" target="_blank" rel="noopener"><span class="zh">旅途星辰 TripStar</span><span class="en">TripStar</span></a></h3>
+        <p><span class="zh">多城市旅行规划：从游记里提取景点，多智能体生成逐日行程，出发后接着<span class="keep">打卡、记日记。</span></span><span class="en">A multi-city trip planner: pulls sights out of travel notes, builds a day-by-day itinerary with a multi-agent workflow, then keeps going with check-ins and <span class="keep">a journal.</span></span></p>
+        <p class="tech"><span class="zh"><span class="keep">FastAPI、</span><span class="keep">Vue 3</span></span><span class="en"><span class="keep">FastAPI,</span> <span class="keep">Vue 3</span></span></p>
+      </li>
+      <li class="item">
+        <h3><a href="https://github.com/Flora-Alex/AITarot" target="_blank" rel="noopener"><span class="zh">AI 塔罗牌</span><span class="en">AI Tarot</span></a></h3>
+        <p><span class="zh">输入问题、选牌阵、抽牌，大模型流式生成解读，还能<span class="keep">接着追问。</span></span><span class="en">Ask a question, pick a spread, draw the cards. A language model streams the reading, and you can <span class="keep">keep asking.</span></span></p>
+        <p class="tech"><span class="zh"><span class="keep">Spring AI、</span><span class="keep">Vue 3</span></span><span class="en"><span class="keep">Spring AI,</span> <span class="keep">Vue 3</span></span></p>
+      </li>
+      <li class="item">
+        <h3><a href="https://github.com/Flora-Alex/flora-ai-agent" target="_blank" rel="noopener">Flora AI Agent</a></h3>
+        <p><span class="zh">智能体全栈实践：一个领域对话应用、一个能自己调工具的通用智能体、一个图片<span class="keep">搜索 MCP 服务。</span></span><span class="en">A full-stack agent project: a domain chat app, a general agent that calls tools on its own, and an image-search <span class="keep">MCP server.</span></span></p>
+        <p class="tech"><span class="zh"><span class="keep">Spring AI、</span><span class="keep">Vue 3</span></span><span class="en"><span class="keep">Spring AI,</span> <span class="keep">Vue 3</span></span></p>
+      </li>
+      <li class="item">
+        <h3><a href="https://github.com/Flora-Alex/FloraPic" target="_blank" rel="noopener"><span class="zh">Flora Pic 云图库</span><span class="en">Flora Pic</span></a></h3>
+        <p><span class="zh">公共图库、私有空间和团队空间，以图搜图、AI 扩图、多人实时协同编辑；同一套前端配了分层和 DDD <span class="keep">两套后端。</span></span><span class="en">A cloud photo library with public, private and team spaces: search by image, AI outpainting, real-time collaborative editing. One frontend, two backends (layered <span class="keep">and DDD).</span></span></p>
+        <p class="tech"><span class="zh"><span class="keep">Spring Boot、</span><span class="keep">Vue 3</span></span><span class="en"><span class="keep">Spring Boot,</span> <span class="keep">Vue 3</span></span></p>
+      </li>
+      <li class="item">
+        <h3><a href="https://github.com/Flora-Alex/flora-admin" target="_blank" rel="noopener">Flora Admin</a></h3>
+        <p><span class="zh">管理后台加即时通讯小程序：权限、聊天、定时任务、<span class="keep">代码生成器。</span></span><span class="en">An admin console plus an instant-messaging mini program: permissions, chat, scheduled jobs and a <span class="keep">code generator.</span></span></p>
+        <p class="tech"><span class="zh"><span class="keep">Spring Boot 3、</span><span class="keep"><span class="keep">Vue 3、</span><span class="keep">UniApp</span></span></span><span class="en"><span class="keep">Spring Boot 3,</span> <span class="keep"><span class="keep">Vue 3,</span> <span class="keep">UniApp</span></span></span></p>
+      </li>
+      <li class="item">
+        <h3><a href="https://github.com/Flora-Alex/summer_proj_backend" target="_blank" rel="noopener">RAGFlow × Open WebUI Pipelines</a></h3>
+        <p><span class="zh">把 RAGFlow 的聊天助手和智能体接进 Open WebUI 的插件，<span class="keep">附一份 Python 客户端。</span></span><span class="en">Plugins that connect RAGFlow chat assistants and agents to Open WebUI, with a small <span class="keep">Python client.</span></span></p>
+        <p class="tech"><span class="keep">Python</span></p>
+      </li>
+      </ul>
+    </section>
+  </main>
+<script>
+// 切换语言只改网址后面的 #en，不存任何东西；没开脚本时这个按钮不出现，页面就是中文版
+const button = document.getElementById('lang');
+button.hidden = false;
+button.addEventListener('click', () => {
+  const next = document.documentElement.lang === 'en' ? location.pathname + location.search : '#en';
+  history.replaceState(null, '', next);
+  setLang();
+});
+</script>
+</body>
+</html>
